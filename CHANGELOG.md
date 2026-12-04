@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Werkzeugkette
+
+- ruff 0.16.9 → 0.17.6 (Dependabot-Gruppe mit 9 Anhebungen, PR #122). Der
+  `rev` in `.pre-commit-config.yaml` ist im selben Zug nachgezogen; Dependabot
+  hebt nur `pyproject.toml` und `uv.lock`. Keine neuen Lint- oder
+  Format-Befunde unter 0.17.6.
+
 ## [0.7.0] - 2026-09-27
 
 Der Server spricht MCP-Spec `2026-07-28` jetzt auch ueber HTTP nativ. Bisher
