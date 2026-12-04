@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Geaendert — Container-Image
+
+- Basis-Image `python:3.14-slim` → `python:3.15-slim` (PR #120). Damit das
+  Image ohne Compiler baut, sind zwei transitive Pakete im `uv.lock` auf
+  Versionen mit cp315-Wheels gehoben: `cffi` 2.0.0 → 2.1.1 (ueber
+  `mcp[crypto]` → `pyjwt` → `cryptography`) und `rpds-py` 0.30.0 → 2026.9.1
+  (ueber `jsonschema`). Mit den alten Staenden wollte `uv sync` beide aus dem
+  Quelltext bauen, und `slim` hat weder `gcc` noch Rust. Dependabot-Gruppen
+  heben nur direkte Abhaengigkeiten, transitive bleiben stehen.
+
 ### Werkzeugkette
 
 - ruff 0.16.9 → 0.17.6 (Dependabot-Gruppe mit 9 Anhebungen, PR #122). Der
