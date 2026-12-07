@@ -366,9 +366,11 @@ plus `workflow_dispatch`, ordnet das JUnit-XML über
 `-m "not live"` in `ci.yml` ist hier also ein Ausschluss *mit* Auffangnetz.
 
 **Zur Matrix:** die Gate-Liste oben gehört dem Job `test` (3.11/3.12/3.13/3.15);
-`lockfile` und `docker` laufen daneben je einmal, ohne Matrix. Ein
-`fail-fast: false` steht nicht da — eine rote 3.11 bricht 3.12 und 3.13 ab,
-bevor sie etwas sagen.
+`lockfile` und `docker` laufen daneben je einmal, ohne Matrix. Die Matrix
+steht auf `fail-fast: false`: Jede Version meldet für sich, eine rote 3.12
+bricht die übrigen nicht mehr ab. Bis zum 7.12.2026 fehlte die Zeile; in
+PR #122 sagten 3.11 und 3.13 deshalb nur `cancelled`, und ob der rote Test
+versionsspezifisch war, blieb offen.
 
 Was `check_version_sync.py` über den ruff-Pin meldet, steht im Klartext in
 seiner Ausgabe: `ruff-Pin einig auf X.Y.Z (2 Stellen)`. Wer die zwei Stellen
