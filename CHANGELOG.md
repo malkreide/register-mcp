@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Werkzeugkette
 
+- Test-Matrix auf `fail-fast: false`. Bisher brach eine rote Python-Version
+  die uebrigen ab (in #122 standen 3.11 und 3.13 deshalb auf `cancelled`).
 - Test-Matrix in `ci.yml` um Python 3.15 ergaenzt, dazu der Classifier in
   `pyproject.toml`. Das Container-Image laeuft seit #120 auf 3.15; bis jetzt
   pruefte die CI diese Version nur ueber den Docker-Smoke-Test, nicht ueber
