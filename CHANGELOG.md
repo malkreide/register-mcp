@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Test-Matrix in `ci.yml` um Python 3.15 ergaenzt, dazu der Classifier in
   `pyproject.toml`. Das Container-Image laeuft seit #120 auf 3.15; bis jetzt
   pruefte die CI diese Version nur ueber den Docker-Smoke-Test, nicht ueber
-  die Tests. 3.14 bleibt bewusst draussen, es wird nirgends ausgeliefert.
+  die Tests. Ebenso 3.14, damit die Matrix ohne Luecke von 3.11 bis 3.15
+  reicht.
 - ruff 0.16.9 → 0.17.6 (Dependabot-Gruppe mit 9 Anhebungen, PR #122). Der
   `rev` in `.pre-commit-config.yaml` ist im selben Zug nachgezogen; Dependabot
   hebt nur `pyproject.toml` und `uv.lock`. Keine neuen Lint- oder
