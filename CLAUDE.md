@@ -344,7 +344,7 @@ Code gehören dagegen in beide Listen (`ci.yml` und `.pre-commit-config.yaml`).
 Vor dem Lauf `ruff --version` prüfen: ein älteres ruff früher im `PATH`
 schlägt den Pin, ohne dass der Install etwas meldet.
 
-**Gate-Befehle, wörtlich aus `ci.yml`** (Job `test`, Python 3.11/3.12/3.13/3.15):
+**Gate-Befehle, wörtlich aus `ci.yml`** (Job `test`, Python 3.11/3.12/3.13/3.14/3.15):
 
 ```bash
 pip install -e ".[dev]"
@@ -365,7 +365,7 @@ plus `workflow_dispatch`, ordnet das JUnit-XML über
 `scripts/classify_live_run.py` ein und öffnet/schliesst danach ein Issue.
 `-m "not live"` in `ci.yml` ist hier also ein Ausschluss *mit* Auffangnetz.
 
-**Zur Matrix:** die Gate-Liste oben gehört dem Job `test` (3.11/3.12/3.13/3.15);
+**Zur Matrix:** die Gate-Liste oben gehört dem Job `test` (3.11/3.12/3.13/3.14/3.15);
 `lockfile` und `docker` laufen daneben je einmal, ohne Matrix. Die Matrix
 steht auf `fail-fast: false`: Jede Version meldet für sich, eine rote 3.12
 bricht die übrigen nicht mehr ab. Bis zum 7.12.2026 fehlte die Zeile; in

@@ -407,7 +407,7 @@ register-mcp/
 │   ├── probe-shab.md            # Phase-1 live probe of amtsblattportal.ch
 │   ├── amtsblatt-mcp-proposal.md# Spec for the separate broad-platform server
 │   └── demo/                    # vhs demo script + standalone CLI demo
-├── .github/workflows/ci.yml     # GitHub Actions (Python 3.11/3.12/3.13/3.15)
+├── .github/workflows/ci.yml     # GitHub Actions (Python 3.11/3.12/3.13/3.14/3.15)
 ├── pyproject.toml
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
