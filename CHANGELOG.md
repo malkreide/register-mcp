@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+Wartungsrelease ohne Aenderung an Werkzeugen oder Transporten. Das
+Container-Image laeuft jetzt auf Python 3.15 und bringt neuere
+Abhaengigkeiten mit; die CI testet jede Version von 3.11 bis 3.15. Wer
+per `pip`/`uvx` installiert, merkt davon nichts: die Untergrenzen in
+`pyproject.toml` sind unveraendert.
+
 ### Geaendert — Container-Image
 
 - Basis-Image `python:3.14-slim` → `python:3.15-slim` (PR #120). Damit das
@@ -16,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (ueber `jsonschema`). Mit den alten Staenden wollte `uv sync` beide aus dem
   Quelltext bauen, und `slim` hat weder `gcc` noch Rust. Dependabot-Gruppen
   heben nur direkte Abhaengigkeiten, transitive bleiben stehen.
+- Das Image baut aus `uv.lock`, und der Lock ist seit 0.7.0 in zwei
+  Dependabot-Gruppen weitergezogen (#119, #122). Im Image landen damit unter
+  anderem `httpx` 0.28.1 → 0.29.0 und `pydantic` 2.13.5 → 2.14.4 (samt
+  `pydantic-core` 2.46.5 → 2.50.5); der optionale OTel-Stack steht auf 1.45.2.
 
 ### Werkzeugkette
 
