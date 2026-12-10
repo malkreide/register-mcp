@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Geaendert — Fehler kommen als `isError`
+
+- Transportfehler, HTTP-Fehler der Quellen, Zefix-Fehlercodes ausser
+  NORESULT, fehlende Pflichteingaben, ungueltige Rubrik-Codes, ignorierte
+  Filter und unlesbares Publikations-XML werfen jetzt `ToolError`. Der Client
+  sieht damit `isError: true` statt eines gewoehnlichen Ergebnisses; der
+  Meldungstext bleibt derselbe. Anlass: Unter mcpfs (Werkzeuge als
+  Shell-Skripte) endete ein Fehler bisher mit Exit-Code 0 und lief als Treffer
+  durch die Pipeline.
+- «Keine Treffer» (NORESULT, keine Firma zur UID/BFS-Nummer) bleibt ein
+  normales Ergebnis — das ist eine Auskunft, kein Fehler.
+  `tests/test_is_error.py` prueft beide Seiten ueber einen echten `Client`.
+
 ## [0.7.1] - 2026-12-08
 
 Wartungsrelease ohne Aenderung an Werkzeugen oder Transporten. Das
