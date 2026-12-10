@@ -53,6 +53,7 @@ from typing import Any
 import httpx
 from mcp.server.caching import CacheableMethod, CacheHint
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import __version__
@@ -480,6 +481,24 @@ def _zefix_error_to_str(data: dict) -> str | None:
     return f"Zefix-Fehler [{code}]: Keine Daten verfügbar. Filter oder Parameter anpassen."
 
 
+def _zefix_noresult_or_raise(data: object) -> str | None:
+    """Return the NORESULT note, raise ToolError for any other Zefix error.
+
+    «Keine Treffer» ist eine Antwort und bleibt ein normales Ergebnis. Jeder
+    andere Fehlercode heisst, dass Zefix die Frage nicht beantwortet hat —
+    das muss als ``isError`` beim Client ankommen, sonst endet ein Aufruf
+    (z.B. unter mcpfs) mit Exit-Code 0 und sieht aus wie ein Treffer.
+    """
+    if not isinstance(data, dict):
+        return None
+    err = _zefix_error_to_str(data)
+    if err is None:
+        return None
+    if "NORESULT" in data["error"].get("code", "UNKNOWN"):
+        return err
+    raise ToolError(err)
+
+
 # ---------------------------------------------------------------------------
 # Formatting helpers
 # ---------------------------------------------------------------------------
@@ -801,7 +820,7 @@ async def zefix_search_companies(params: CompanySearchInput) -> str:
              Enthält Paginierungsinfo (hasMoreResults, offset, total).
     """
     if not params.name and not params.canton:
-        return "Fehler: Mindestens 'name' oder 'canton' muss angegeben werden."
+        raise ToolError("Fehler: Mindestens 'name' oder 'canton' muss angegeben werden.")
 
     body: dict[str, Any] = {
         "languageKey": params.language,
@@ -822,9 +841,9 @@ async def zefix_search_companies(params: CompanySearchInput) -> str:
         async with _make_client() as client:
             data = await _zefix_post_search(client, body)
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
-    err = _zefix_error_to_str(data) if isinstance(data, dict) else None
+    err = _zefix_noresult_or_raise(data)
     if err:
         return err
 
@@ -909,9 +928,9 @@ async def zefix_get_company(params: CompanyByEhraIdInput) -> str:
             r.raise_for_status()
             data = r.json()
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
-    err = _zefix_error_to_str(data) if isinstance(data, dict) else None
+    err = _zefix_noresult_or_raise(data)
     if err:
         return err
 
@@ -1009,9 +1028,9 @@ async def zefix_get_company_by_uid(params: CompanyByUidInput) -> str:
         async with _make_client() as client:
             data = await _zefix_post_search(client, body)
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
-    err = _zefix_error_to_str(data) if isinstance(data, dict) else None
+    err = _zefix_noresult_or_raise(data)
     if err:
         return f"Keine Firma mit UID {uid_formatted} im Handelsregister gefunden.\n\n{err}"
 
@@ -1139,9 +1158,9 @@ async def zefix_verify_company(params: VerifyCompanyInput) -> str:
         async with _make_client() as client:
             data = await _zefix_post_search(client, body)
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
-    err = _zefix_error_to_str(data) if isinstance(data, dict) else None
+    err = _zefix_noresult_or_raise(data)
     if err:
         return (
             f"## ❓ Verifikation: «{params.name}»\n\n"
@@ -1237,7 +1256,7 @@ async def zefix_list_legal_forms(params: LegalFormsInput) -> str:
     try:
         legal_forms = await _fetch_legal_forms()
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
     lang = params.language
 
@@ -1316,7 +1335,7 @@ async def zefix_list_municipalities(params: MunicipalitiesInput) -> str:
             r.raise_for_status()
             communities = r.json()
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
     if params.legal_seat_id is not None:
         # Ueber `bfsId`, nicht ueber `id`. Siehe Docstring.
@@ -1850,7 +1869,7 @@ async def gazette_company_publications(params: GazettePublicationsInput) -> str:
             }
         )
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
     content = data.get("content", []) or []
     total = data.get("total")
@@ -1919,12 +1938,14 @@ async def gazette_get_publication(params: GazettePublicationInput) -> str:
     try:
         xml_text = await _gazette_get_text(f"/publications/{params.id}/xml")
     except Exception as e:
-        return _handle_http_error(e)
+        raise ToolError(_handle_http_error(e)) from e
 
     try:
         parsed = _parse_publication_xml(xml_text)
     except ET.ParseError as e:
-        return f"Fehler: XML der Publikation {params.id} konnte nicht geparst werden ({e})."
+        raise ToolError(
+            f"Fehler: XML der Publikation {params.id} konnte nicht geparst werden ({e})."
+        ) from e
 
     meta = parsed["meta"]
     if params.response_format == ResponseFormat.JSON:

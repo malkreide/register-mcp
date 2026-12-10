@@ -20,6 +20,7 @@ import re
 import httpx
 import pytest
 import respx
+from _tool_error import expect_tool_error
 from fixture_data import fixture_json
 from pydantic import ValidationError
 
@@ -160,7 +161,7 @@ async def test_search_companies_no_results():
 async def test_search_companies_requires_name_or_canton():
     # Runtime guard fires when both name and canton are None
     params = CompanySearchInput(name=None, canton=None)
-    result = await zefix_search_companies(params)
+    result = await expect_tool_error(zefix_search_companies(params))
     assert "Fehler" in result
 
 
@@ -237,7 +238,7 @@ async def test_get_company_not_found():
     with respx.mock:
         _mock_legal_forms(respx)
         respx.get(f"{ZEFIX_BASE}/firm/999999.json").mock(return_value=httpx.Response(404))
-        result = await zefix_get_company(CompanyByEhraIdInput(ehraid=999999))
+        result = await expect_tool_error(zefix_get_company(CompanyByEhraIdInput(ehraid=999999)))
     assert "Fehler 404" in result
 
 

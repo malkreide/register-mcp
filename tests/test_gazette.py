@@ -8,6 +8,7 @@ from time import monotonic
 import httpx
 import pytest
 import respx
+from _tool_error import expect_tool_error
 from fixture_data import corpus_total, fixture_json
 
 from register_mcp import server
@@ -295,7 +296,9 @@ async def test_timeout_is_clean_error():
     _seed_rubrics()
     with respx.mock:
         respx.get(f"{GAZETTE_BASE}/publications").mock(side_effect=httpx.ConnectTimeout("boom"))
-        result = await gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        result = await expect_tool_error(
+            gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        )
     assert isinstance(result, str)
     assert "Timeout" in result
     assert "Traceback" not in result
@@ -306,7 +309,9 @@ async def test_network_error_is_clean_error():
     _seed_rubrics()
     with respx.mock:
         respx.get(f"{GAZETTE_BASE}/publications").mock(side_effect=httpx.ConnectError("no route"))
-        result = await gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        result = await expect_tool_error(
+            gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        )
     assert "Verbindungsfehler" in result
 
 
@@ -322,7 +327,9 @@ async def test_quirk1_filter_ignored_is_rejected():
         respx.get(f"{GAZETTE_BASE}/publications").mock(
             return_value=httpx.Response(200, json=MOCK_SEARCH_CORPUS)
         )
-        result = await gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        result = await expect_tool_error(
+            gazette_company_publications(GazettePublicationsInput(uid="CHE-116.115.052"))
+        )
     assert "ignoriert" in result
     assert "nicht vertrauenswürdig" in result
 
@@ -339,8 +346,10 @@ async def test_quirk2_invalid_rubric_suggests_no_http():
         pub_route = respx.get(f"{GAZETTE_BASE}/publications").mock(
             return_value=httpx.Response(200, json=MOCK_SEARCH)
         )
-        result = await gazette_company_publications(
-            GazettePublicationsInput(uid="CHE-116.115.052", rubric="ZZZZ")
+        result = await expect_tool_error(
+            gazette_company_publications(
+                GazettePublicationsInput(uid="CHE-116.115.052", rubric="ZZZZ")
+            )
         )
     assert "Ungültiger rubric-Code" in result
     # closest valid codes suggested
@@ -356,8 +365,10 @@ async def test_quirk2_invalid_subrubric():
         respx.get(f"{GAZETTE_BASE}/publications").mock(
             return_value=httpx.Response(200, json=MOCK_SEARCH)
         )
-        result = await gazette_company_publications(
-            GazettePublicationsInput(uid="CHE-116.115.052", sub_rubric="HR99")
+        result = await expect_tool_error(
+            gazette_company_publications(
+                GazettePublicationsInput(uid="CHE-116.115.052", sub_rubric="HR99")
+            )
         )
     assert "Ungültiger subRubric-Code" in result
     assert "HR01" in result or "HR03" in result
@@ -392,7 +403,9 @@ async def test_get_publication_malformed_xml():
         respx.get(f"{GAZETTE_BASE}/publications/bad-1234-xyz/xml").mock(
             return_value=httpx.Response(200, text="<not-well-formed>")
         )
-        result = await gazette_get_publication(GazettePublicationInput(id="bad-1234-xyz"))
+        result = await expect_tool_error(
+            gazette_get_publication(GazettePublicationInput(id="bad-1234-xyz"))
+        )
     assert "konnte nicht geparst werden" in result
     assert "Traceback" not in result
 
